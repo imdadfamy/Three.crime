@@ -367,6 +367,7 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
 
       if (selected === data.correct) {
         btn.classList.add('correct')
+        activeModel._wasCorrect = true // ← ajoute cette ligne pour marquer le succès
         feedback.innerHTML  = '<span style="color:#00ff78;letter-spacing:2px">✓ CORRECT !</span>'
         feedback.className  = 'correct'
         feedback.innerHTML += '<br><small style="color:#aaa;font-size:10px">Chargement des recommandations...</small>'
@@ -380,6 +381,7 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
 
       } else {
         btn.classList.add('wrong')
+        activeModel._wasCorrect = false  // <- ajoute cette ligne pour marquer l'échec
         feedback.innerHTML  = '<span style="color:#ff3c3c;letter-spacing:2px">✗ WRONG ANSWER</span>'
         feedback.className  = 'wrong'
         feedback.innerHTML += '<br><small style="color:#aaa;font-size:10px">Chargement des infos...</small>'
@@ -440,14 +442,21 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
 
   }
 
-  function closeQuiz() {
+ function closeQuiz() {
     overlay.classList.remove('visible')
     isOpen = false
 
-    // Redescend l'objet
     if (activeModel) {
-      activeModel._lifting    = false
-      activeModel._descending = true
+      if (activeModel._wasCorrect) {
+        // Succès → disparition
+        activeModel._lifting    = false
+        activeModel._descending = false
+        activeModel._vanishing  = true
+      } else {
+        // Échec → redescend puis devient sombre
+        activeModel._lifting    = false
+        activeModel._descending = true
+      }
     }
   }
 
@@ -507,7 +516,7 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
   function update() {
     if (!activeModel) return
 
-    const liftHeight = 1.5  // hauteur de lévitation en unités
+    const liftHeight = 1.5
 
     // Monte doucement
     if (activeModel._lifting) {
@@ -515,21 +524,73 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
       activeModel.position.y += (target - activeModel.position.y) * 0.08
     }
 
-    // Redescend doucement
+    // Redescend doucement (échec)
     if (activeModel._descending) {
       activeModel.position.y += (activeModel._originalY - activeModel.position.y) * 0.08
 
-      // Snapping à la position originale
       if (Math.abs(activeModel.position.y - activeModel._originalY) < 0.01) {
-        activeModel.position.y  = activeModel._originalY
-        activeModel._descending = false
-        activeModel             = null
-        return
+        activeModel.position.y = activeModel._originalY
+
+        if (!activeModel._darkened) {
+          // Assombrit toutes les textures
+          activeModel.traverse((child) => {
+            if (child.isMesh && child.material) {
+              const mats = Array.isArray(child.material)
+                ? child.material : [child.material]
+              mats.forEach(mat => {
+                mat.color?.multiplyScalar(0.15)
+                mat.emissive?.set(0x000000)
+                mat.opacity     = 0.4
+                mat.transparent = true
+              })
+            }
+          })
+          activeModel._darkened   = true
+          activeModel._descending = false
+
+          // Supprime du modelMap → plus cliquable
+          modelMap.forEach((model, fileName) => {
+            if (model === activeModel) modelMap.delete(fileName)
+          })
+        }
+        activeModel = null
       }
     }
 
-    // Rotation lente pendant la lévitation
-    if (activeModel._lifting) {
+    // Disparaît doucement (succès)
+    if (activeModel && activeModel._vanishing) {
+      activeModel.traverse((child) => {
+        if (child.isMesh && child.material) {
+          const mats = Array.isArray(child.material)
+            ? child.material : [child.material]
+          mats.forEach(mat => {
+            mat.transparent = true
+            mat.opacity     = Math.max(0, (mat.opacity ?? 1) - 0.02)
+          })
+        }
+      })
+
+      // Vérifie si complètement invisible
+      let allGone = true
+      activeModel.traverse((child) => {
+        if (child.isMesh) {
+          const mat = Array.isArray(child.material)
+            ? child.material[0] : child.material
+          if ((mat?.opacity ?? 1) > 0.01) allGone = false
+        }
+      })
+
+      if (allGone) {
+        scene.remove(activeModel)
+        modelMap.forEach((model, fileName) => {
+          if (model === activeModel) modelMap.delete(fileName)
+        })
+        activeModel = null
+      }
+    }
+
+    // Rotation pendant lévitation
+    if (activeModel && activeModel._lifting) {
       activeModel.rotation.y += rotationSpeed
     }
   }
