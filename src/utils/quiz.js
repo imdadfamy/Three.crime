@@ -1,110 +1,133 @@
 import * as THREE from 'three'
-
+import { handleSuccess, handleFailure } from './quizLogic.js'
 const QUIZ_DATA = {
   'ImageToStl.com_personnage+supracell.glb': {
     question: "Identify this Object's Series origin",
     correct: 'SUPRACELL',
     choices: ['SUPRACELL', 'PEAKY BLINDERS', 'NARCOS'],
+     tmdbTitle: 'Supacell', 
   },
   'ImageToStl.com_CAMPING+CARS+ (1).glb': {
     question: "Identify this Object's Series origin",
     correct: 'BREAKING BAD',
     choices: ['THE SOPRANOS', 'BREAKING BAD', 'BOARDWALK EMPIRE'],
+      tmdbTitle: 'Breaking Bad',
   },
   'ImageToStl.com_HARMOIR+.glb': {
     question: "Identify this Object's Series origin",
     correct: 'PEAKY BLINDERS',
     choices: ['PEAKY BLINDERS', 'NARCOS', 'TULSA KING'],
+    tmdbTitle: 'Peaky Blinders',
   },
-  'ImageToStl.com_CHAPEAUXFEDORA_compressed.glb': {
+  'chapeu_fedora.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'THE SOPRANOS',
-    choices: ['THE SOPRANOS', 'PEAKY BLINDERS', 'BOARDWALK EMPIRE'],
+    correct: 'THE BLACKLIST',
+    choices: ['THE BLACKLIST', 'PEAKY BLINDERS', 'BOARDWALK EMPIRE'],
+    tmdbTitle: 'THE BLACKLIST',
   },
   'ImageToStl.com_CHAPEAU+PEAKY+BLENDERS.glb': {
     question: "Identify this Object's Series origin",
     correct: 'PEAKY BLINDERS',
     choices: ['THE SOPRANOS', 'PEAKY BLINDERS', 'BOARDWALK EMPIRE'],
+    tmdbTitle: 'Peaky Blinders',
   },
   "ImageToStl.com_SAC+D'argent+.glb": {
     question: "Identify this Object's Series origin",
-    correct: 'NARCOS',
-    choices: ['NARCOS', 'TULSA KING', 'EMPIRE'],
+    correct: 'OZARK',
+    choices: ['OZARK', 'TULSA KING', 'EMPIRE'],
+    tmdbTitle: 'Ozark',
   },
   'ImageToStl.com_NUNCHAKU.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'BANDIT',
-    choices: ['BANDIT', 'NARCOS', 'THE WIRE'],
+    correct: 'Warriors',
+    choices: ['Warriors', 'NARCOS', 'THE WIRE'],
+    tmdbTitle: 'Warriors',
   },
   'ImageToStl.com_MINUTEUR+.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'BREAKING BAD',
-    choices: ['BREAKING BAD', 'NARCOS', 'THE SOPRANOS'],
+    correct: 'Snowfall',
+    choices: ['Narcos', 'Snowfall', 'THE SOPRANOS'],
+    tmdbTitle: 'Snowfall',
   },
   'ImageToStl.com_CHAINE+BMF.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'BMF',
-    choices: ['BMF', 'EMPIRE', 'THE WIRE'],
+    correct: 'Black Mafia Family',
+    choices: ['Black Mafia Family', 'EMPIRE', 'THE WIRE'],
+    tmdbTitle: 'Black Mafia Family',
   },
   'Barron_de_drogue.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'NARCOS',
-    choices: ['NARCOS', 'BREAKING BAD', 'OZARK'],
+    correct: 'Barons de la drogue ',
+    choices: ['NARCOS', 'Barons de la drogue ', 'OZARK'],
+    tmdbTitle: 'Barons de la drogue ',
   },
   'God_father_of_Harlème.glb': {
     question: "Identify this Object's Series origin",
     correct: 'GODFATHER OF HARLEM',
     choices: ['GODFATHER OF HARLEM', 'EMPIRE', 'THE WIRE'],
+    tmdbTitle: 'Godfather of Harlem',
   },
   'Le_Parain.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'THE SOPRANOS',
-    choices: ['THE SOPRANOS', 'PEAKY BLINDERS', 'BOARDWALK EMPIRE'],
+    correct: 'Le Parrain',
+    choices: ['THE SOPRANOS', 'Le Parrain', 'BOARDWALK EMPIRE'],
+    tmdbTitle: 'Le Parrain',
   },
   'Narcos.glb': {
     question: "Identify this Object's Series origin",
     correct: 'NARCOS',
     choices: ['NARCOS', 'BREAKING BAD', 'OZARK'],
+    tmdbTitle: 'Narcos',
   },
   'Superfly.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'SUPERFLY',
-    choices: ['SUPERFLY', 'BMF', 'THE WIRE'],
+    correct: 'Superfly',
+    choices: ['Superfly', 'John Wick', 'THE WIRE'],
+    tmdbTitle: 'Superfly',
   },
   'Tulsa_king.glb': {
     question: "Identify this Object's Series origin",
     correct: 'TULSA KING',
-    choices: ['TULSA KING', 'THE SOPRANOS', 'NARCOS'],
+    choices: ['TULSA KING', 'THE SOPRANOS', 'EMPIRE'],
+    tmdbTitle: 'Tulsa King',
   },
   'bandit.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'BANDIT',
-    choices: ['BANDIT', 'OZARK', 'BREAKING BAD'],
+    correct: 'Shanty Town',
+    choices: ['Shanty Town', 'OZARK', 'BREAKING BAD'],
+    tmdbTitle: 'Shanty Town',
   },
   'Empire.glb': {
     question: "Identify this Object's Series origin",
     correct: 'EMPIRE',
-    choices: ['EMPIRE', 'THE WIRE', 'BMF'],
+    choices: ['EMPIRE', 'THE WIRE', 'Black Mafia Family'],
+    tmdbTitle: 'Empire',
   },
   'Pièce.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'BMF',
-    choices: ['BMF', 'EMPIRE', 'NARCOS'],
+    correct: 'John Wick',
+    choices: ['John Wick', 'EMPIRE', 'NARCOS'],
+    tmdbTitle: 'John Wick',
   },
   'Reine_du_sude.glb': {
     question: "Identify this Object's Series origin",
     correct: 'QUEEN OF THE SOUTH',
     choices: ['QUEEN OF THE SOUTH', 'NARCOS', 'OZARK'],
+    tmdbTitle: 'Queen of the South',
   },
-  'bandit.glb': {
-    question: "Identify this Object's Series origin",
-    correct: 'BANDIT',
-    choices: ['BANDIT', 'OZARK', 'BREAKING BAD'],
-  },
+  
+  
   'Empire.glb': {
     question: "Identify this Object's Series origin",
     correct: 'EMPIRE',
-    choices: ['EMPIRE', 'THE WIRE', 'BMF'],
+    choices: ['EMPIRE', 'THE WIRE', 'Black Mafia Family'],
+    tmdbTitle: 'Empire',
+  },
+  'Top_boy.glb': {
+    question: "Identify this Object's Series origin",
+    correct: 'Top Boy',
+    choices: ['Top Boy', 'THE WIRE', 'Black Mafia Family'],
+    tmdbTitle: 'Top Boy',
   },
 }
 
@@ -332,32 +355,89 @@ export default function createQuiz(scene, camera, renderer) {
     choicesEl.innerHTML = shuffled.map(c =>
       `<button class="quiz-choice" data-choice="${c}">${c}</button>`
     ).join('')
+choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const selected = btn.dataset.choice
+      const feedback = document.getElementById('quiz-feedback')
 
-    choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const selected = btn.dataset.choice
-        const feedback = document.getElementById('quiz-feedback')
+      choicesEl.querySelectorAll('.quiz-choice').forEach(b => {
+        b.classList.add('disabled')
+        if (b.dataset.choice === data.correct) b.classList.add('correct')
+      })
 
-        choicesEl.querySelectorAll('.quiz-choice').forEach(b => {
-          b.classList.add('disabled')
-          if (b.dataset.choice === data.correct) b.classList.add('correct')
-        })
+      if (selected === data.correct) {
+        btn.classList.add('correct')
+        feedback.innerHTML  = '<span style="color:#00ff78;letter-spacing:2px">✓ CORRECT !</span>'
+        feedback.className  = 'correct'
+        feedback.innerHTML += '<br><small style="color:#aaa;font-size:10px">Chargement des recommandations...</small>'
 
-        if (selected === data.correct) {
-          btn.classList.add('correct')
-          feedback.textContent = '✓ CORRECT !'
-          feedback.className   = 'correct'
+        const result = await handleSuccess(data.tmdbTitle || data.correct)
+        if (result?.recommendations?.length > 0) {
+          showRecommendations(result.recommendations, feedback)
         } else {
-          btn.classList.add('wrong')
-          feedback.textContent = '✗ WRONG ANSWER'
-          feedback.className   = 'wrong'
+          setTimeout(() => closeQuiz(), 3000)
         }
 
-        setTimeout(() => closeQuiz(), 2000)
-      })
+      } else {
+        btn.classList.add('wrong')
+        feedback.innerHTML  = '<span style="color:#ff3c3c;letter-spacing:2px">✗ WRONG ANSWER</span>'
+        feedback.className  = 'wrong'
+        feedback.innerHTML += '<br><small style="color:#aaa;font-size:10px">Chargement des infos...</small>'
+
+        const result = await handleFailure(data.tmdbTitle || data.correct)
+        if (result) {
+          showSerieInfo(result, feedback)
+        } else {
+          setTimeout(() => closeQuiz(), 3000)
+        }
+      }
     })
+  })
 
     overlay.classList.add('visible')
+  }
+
+  // ---- Affiche infos série (cas échec) ----
+  function showSerieInfo(result, feedback) {
+    feedback.innerHTML = `
+      <div style="display:flex;gap:10px;margin-top:10px;text-align:left;align-items:flex-start">
+        ${result.poster
+          ? `<img src="${result.poster}" style="width:65px;border-radius:6px;flex-shrink:0;border:1px solid rgba(0,212,255,0.3)">`
+          : ''}
+        <div>
+          <div style="color:#00d4ff;font-weight:bold;font-size:12px;letter-spacing:1px">
+            ${result.title} ${result.year ? '(' + result.year + ')' : ''}
+          </div>
+          <div style="color:#aaa;font-size:10px;margin-top:5px;line-height:1.5;font-weight:normal;letter-spacing:0">
+            ${result.overview || 'Pas de résumé disponible.'}
+          </div>
+          <div style="color:#f5c200;font-size:11px;margin-top:5px">⭐ ${result.rating || '?'}/10</div>
+        </div>
+      </div>
+    `
+
+  }
+
+  // ---- Affiche recommandations (cas succès) ----
+  function showRecommendations(recs, feedback) {
+    feedback.innerHTML = `
+      <div style="margin-top:10px;text-align:left">
+        <div style="color:#00d4ff;font-size:10px;letter-spacing:1px;margin-bottom:8px;font-weight:bold">
+          🎬 VOUS POURRIEZ AUSSI AIMER :
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${recs.map(r => `
+            <div style="text-align:center;width:58px">
+              ${r.poster
+                ? `<img src="${r.poster}" style="width:58px;height:85px;object-fit:cover;border-radius:4px;border:1px solid rgba(0,212,255,0.2)">`
+                : `<div style="width:58px;height:85px;background:#1a2a3a;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#444;font-size:18px">?</div>`}
+              <div style="font-size:8px;color:#aaa;margin-top:3px;line-height:1.3;font-weight:normal;letter-spacing:0">${r.title}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `
+
   }
 
   function closeQuiz() {
