@@ -93,9 +93,9 @@ const QUIZ_DATA = {
   },
   'bandit.glb': {
     question: "Identify this Object's Series origin",
-    correct: 'Shanty Town',
-    choices: ['Shanty Town', 'OZARK', 'BREAKING BAD'],
-    tmdbTitle: 'Shanty Town',
+    correct: 'Bandit',
+    choices: ['Bandit', 'OZARK', 'BREAKING BAD'],
+    tmdbTitle: 'Bandit',
   },
   'Empire.glb': {
     question: "Identify this Object's Series origin",
@@ -442,24 +442,25 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
 
   }
 
- function closeQuiz() {
+function closeQuiz() {
     overlay.classList.remove('visible')
     isOpen = false
 
     if (activeModel) {
-      if (activeModel._wasCorrect) {
-        // Succès → disparition
+      if (activeModel._wasCorrect === true) {
         activeModel._lifting    = false
         activeModel._descending = false
         activeModel._vanishing  = true
-      } else {
-        // Échec → redescend puis devient sombre
+      } else if (activeModel._wasCorrect === false) {
         activeModel._lifting    = false
         activeModel._descending = true
+      } else {
+        activeModel._lifting    = false
+        activeModel._descending = true
+        activeModel._wasCorrect = null
       }
     }
   }
-
   document.getElementById('quiz-close').addEventListener('click', closeQuiz)
 
   // ================================================
@@ -531,7 +532,7 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
       if (Math.abs(activeModel.position.y - activeModel._originalY) < 0.01) {
         activeModel.position.y = activeModel._originalY
 
-        if (!activeModel._darkened) {
+       if (!activeModel._darkened && activeModel._wasCorrect === false) {
           // Assombrit toutes les textures
           activeModel.traverse((child) => {
             if (child.isMesh && child.material) {
@@ -552,6 +553,12 @@ choicesEl.querySelectorAll('.quiz-choice').forEach(btn => {
           modelMap.forEach((model, fileName) => {
             if (model === activeModel) modelMap.delete(fileName)
           })
+        
+        }
+        
+         else {
+          activeModel._descending = false
+          activeModel._wasCorrect = null
         }
         activeModel = null
       }
